@@ -52,7 +52,7 @@ jobs:
     outputs:
       matrix: ${{ steps.php.outputs.matrix }}
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
     - name: Read the required version
       id: php
       # A JSON array rather than a version, because that is the shape
@@ -73,7 +73,7 @@ jobs:
     name: PHP ${{ matrix.php }}
 
     steps:
-    - uses: actions/checkout@v4
+      - uses: actions/checkout@v6
       with:
         # Full history: `bin/release.php` counts a prerelease lane from the tags, and Composer
         # guesses the root package version from them too, which a shallow clone gets wrong.
