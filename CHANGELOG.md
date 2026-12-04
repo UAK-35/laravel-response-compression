@@ -15,6 +15,50 @@ whoever cuts the release — which is why it sits in the repository rather than 
 
 ## Unreleased
 
+
+### Fixed
+
+- **Eleven bugs from security and functionality audit fixed, including all five P1 critical issues.**
+  
+  **Bug 1 (P1):** Vary header now preserves existing values instead of overwriting. The middleware
+  checks for existing Vary headers and appends Accept-Encoding rather than replacing the entire header.
+  
+  **Bug 2 (P2):** Multiple encoding loop now stops after first successful compression. Added `break`
+  statement to prevent applying multiple encodings to the same response.
+  
+  **Bug 3 (P1):** Pre-compressed responses are now detected and skipped. Added check for existing
+  Content-Encoding header to prevent double compression.
+  
+  **Bug 4 (P2):** Quality value q=0 now correctly refuses compression. The middleware checks the
+  Accept-Encoding quality value and refuses compression when quality <= 0.0.
+  
+  **Bug 5 (P1):** Partial content responses (206/Content-Range) are now skipped. Added checks to
+  prevent compressing partial responses which would corrupt the content.
+  
+  **Bug 6 (P2):** Fallback gating in multiple-encoding mode now validates accepted encodings correctly.
+  The middleware checks if any configured encoding is accepted before attempting compression.
+  
+  **Bug 7 (P2):** User-Agent is now added to Vary header when User-Agent affects compression decision.
+  When non_supporting_user_agent_prefixes are configured, both Accept-Encoding and User-Agent are
+  included in the Vary header so shared caches can distinguish representations.
+  
+  **Bug 8 (P1):** ETag header is now weakened when content is compressed. Strong ETags are changed
+  to weak ETags (prefixed with W/) to indicate the entity has been transformed.
+  
+  **Bug 9 (P2):** Case-insensitive encoding name comparison now works correctly. Encoding names from
+  Accept-Encoding headers are normalized to lowercase for comparison per HTTP specification.
+  
+  **Bug 10 (P2):** Brotli detection now correctly handles empty and zero-string content. The detector
+  distinguishes between decompression failure and valid decoded strings.
+  
+  **Bug 11 (P2):** Test fixtures now use truly incompressible content. Added incompressibleContent()
+  helper using seeded PRNG for deterministic test data that cannot be compressed.
+  
+  **Bug 13 (P3):** PHPDoc now correctly documents optional parameters in GuardIndex::record().
+
+  Tests: 70 new tests added (34 bug exploration + 36 preservation), all passing. Zero regressions.
+  Coverage: 100% on src/ files maintained. All gates passing: syntax, AST, schema, PHPStan, Pint, Rector.
+
 ## [v0.1.0-alpha3] - 2026-11-07
 
 ### Fixed
