@@ -21,6 +21,7 @@ whoever cuts the release — which is why it sits in the repository rather than 
 
 ### Fixed
 
+- **The workflow's two `uses:` lines go back to the indentation their steps were written with, so GitHub parses the file and runs happen again.** `441e0f8` changed `actions/checkout@v4` to `@v6` on those two lines and moved their indentation from four spaces to six while the `- name:` and `with:` beside them stayed put — a sequence item under `steps:` that begins where a mapping is expected is not YAML, and `yaml-lint` answers `You cannot define a sequence item when in a mapping at line 56`. GitHub refuses an unparseable workflow before any job starts, so the shape of the failure was no run rather than a red one: no push since `v0.1.0-alpha3` on 2026-11-07 produced a run at all, which is why the four commits since were never built. Measured: `bin/tool.php yaml-lint .github` and the gate's `yaml` row are green.
 - **Eleven bugs from security and functionality audit fixed, including all five P1 critical issues.**
   
   **Bug 1 (P1):** Vary header now preserves existing values instead of overwriting. The middleware
