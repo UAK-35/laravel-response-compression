@@ -15,6 +15,8 @@ whoever cuts the release — which is why it sits in the repository rather than 
 
 ## Unreleased
 
+## [v0.1.0-alpha4] - 2026-12-05
+
 ### Added
 
 - **Two session records are kept at the root, so the four commits they describe and the decision that reversed one are recoverable from the history rather than from a conversation.** `COMMITS-SUMMARY.md` says what `4b07722`, `3404ecc`, `441e0f8` and `f40c079` each carried, which files they moved and why; `MANAGE-CONFIG-ANALYSIS.md` answers the question `3404ecc` raised afterwards — whether deleting `manage-config.py` was the right call — with the finding that it was not, because `render_local.py` renders `.trae/`, `.kiro/` and `.kiro` settings while the opencode template needs a renderer of its own, which `f40c079` restored. This repository usually names a session's leavings in `.gitignore` instead of carrying them; these two are the exception, kept because neither is recoverable from the commits alone. Measured: `MachinePathsTest` and `RepoEscapesTest` 60 passed (68 assertions) over the two as carried files.
