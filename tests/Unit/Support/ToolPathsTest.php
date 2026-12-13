@@ -249,7 +249,7 @@ it('takes the package a tool lives in out of the path, and reads no version of i
         // so the real record is read rather than a fixture of it, which is the half a fixture
         // could not have told us was being normalised.
         ->and(ToolPaths::installed(toolInstalledFile())['pestphp/pest'])->toBe('4.7.8')
-        ->and(ToolPaths::installed(toolInstalledFile())['laravel/pint'])->toBe('1.32.1')
+        ->and(ToolPaths::installed(toolInstalledFile())['laravel/pint'])->toBe('1.32.2')
 
         // A record with no packages in it is not a tree with nothing installed: it is a reader
         // that found nothing, and it says so rather than agreeing with everything.
