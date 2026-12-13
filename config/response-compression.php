@@ -11,8 +11,12 @@ return [
 
     /**
      * Enable or disable the response compression during testing.
+     *
+     * Enabled by default. A disabled default made `enabled()` return false for every
+     * test, so no test could exercise compression at all: the suite asserted the
+     * uncompressed body and passed, whatever the middleware did.
      */
-    'enabled_for_testing' => env('RESPONSE_COMPRESSION_ENABLED_FOR_TESTING', false),
+    'enabled_for_testing' => env('RESPONSE_COMPRESSION_ENABLED_FOR_TESTING', true),
 
     /**
      * The compression algorithm to use. Can be either 'gzip', 'br' or 'zstd' if br or zstd extension is installed and enabled.
@@ -75,5 +79,31 @@ return [
     'try_multiple_encodings' => env('RESPONSE_COMPRESSION_TRY_MULTIPLE_ENCODINGS', false),
 
     'multiple_encodings_order' => env('RESPONSE_COMPRESSION_MULTIPLE_ENCODINGS_ORDER', 'br,zstd,gzip'),
+
+    /**
+     * What to do when `try_multiple_encodings` is on and the order list holds nothing this
+     * package can produce that the client accepts: `ignore` leaves the body as it is, `compress`
+     * compresses with `fallback_encoding` instead. See docs/single-vs-multiple-encodings.md.
+     */
+    'fallback_behavior' => env('RESPONSE_COMPRESSION_FALLBACK_BEHAVIOR', 'ignore'),
+
+    /**
+     * The encoding `fallback_behavior: compress` falls back to: `gzip`, `br` or `zstd`. Empty, or
+     * a name this package cannot produce, turns `compress` into `ignore` and says so in the debug
+     * log rather than stopping the response.
+     */
+    'fallback_encoding' => env('RESPONSE_COMPRESSION_FALLBACK_ENCODING', ''),
+
+    /**
+     * Enable or disable the debug logging of every compression decision.
+     *
+     * Off by default, and a diagnostic rather than a feature: the middleware runs on every API
+     * response, so this switch decides whether a line is written for each decision it makes -
+     * not enabled, not allowed for this request, skipped and why, and which encoding was used
+     * - most of them naming the request. See docs/unwired-config.md. Deliberately not part of
+     * the boot check in Config::validate(): a line in a log is not worth stopping an
+     * application from starting.
+     */
+    'enable_logging' => env('RESPONSE_COMPRESSION_LOGGING', false),
 
 ];

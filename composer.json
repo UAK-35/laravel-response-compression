@@ -2,34 +2,7 @@
     "name": "uak35/laravel-response-compression",
     "description": "Laravel response compression middleware",
     "type": "library",
-    "require": {
-        "php": "^8.3.0",
-        "ext-zlib": "*",
-        "ext-brotli": "*",
-        "ext-zstd": "*",
-        "illuminate/http": "^12.4.1|^13.0",
-        "illuminate/support": "^12.4.1|^13.0"
-    },
-    "require-dev": {
-        "laravel/pint": "1.*",
-        "orchestra/testbench": "^10.6.0|^11.0",
-        "pestphp/pest-plugin-laravel": "4.*",
-        "pestphp/pest-plugin-type-coverage": "4.*",
-        "phpstan/phpstan": "2.*",
-        "rector/rector": "2.*",
-        "symfony/var-dumper": "^7.3.4|^8.0"
-    },
     "license": "MIT",
-    "autoload": {
-        "psr-4": {
-            "Uak35\\ResponseCompression\\": "src/"
-        }
-    },
-    "autoload-dev": {
-        "psr-4": {
-            "Uak35\\ResponseCompression\\Tests\\": "tests"
-        }
-    },
     "keywords": [
         "laravel",
         "Uak35",
@@ -44,6 +17,35 @@
             "email": "uak282006@gmail.com"
         }
     ],
+    "require": {
+        "php": "^8.4",
+        "ext-zlib": "*",
+        "ext-brotli": "*",
+        "ext-zstd": "*",
+        "illuminate/http": "^12.4.1|^13.0",
+        "illuminate/support": "^12.4.1|^13.0"
+    },
+    "require-dev": {
+        "laravel/pint": "1.32.2",
+        "orchestra/testbench": "11.3.0",
+        "pestphp/pest": "4.7.8",
+        "pestphp/pest-plugin-laravel": "4.1.0",
+        "pestphp/pest-plugin-type-coverage": "4.0.4",
+        "phpstan/phpstan": "2.2.16",
+        "rector/rector": "2.6.7",
+        "symfony/var-dumper": "8.1.7",
+        "symfony/yaml": "8.1.11"
+    },
+    "autoload": {
+        "psr-4": {
+            "Uak35\\ResponseCompression\\": "src/"
+        }
+    },
+    "autoload-dev": {
+        "psr-4": {
+            "Uak35\\ResponseCompression\\Tests\\": "tests"
+        }
+    },
     "minimum-stability": "stable",
     "prefer-stable": true,
     "config": {
@@ -51,27 +53,36 @@
         "preferred-install": "dist",
         "allow-plugins": {
             "pestphp/pest-plugin": true
-        }
+        },
+        "process-timeout": 1800
     },
     "extra": {
         "laravel": {
             "providers": [
                 "Uak35\\ResponseCompression\\ResponseCompressionServiceProvider"
             ]
+        },
+        "branch-alias": {
+            "dev-development": "0.1.x-dev",
+            "dev-main": "0.1.x-dev"
         }
     },
     "scripts": {
-        "refactor": "rector",
+        "checks": "@php bin/checks.php",
+        "index": "@php bin/index.php",
+        "push": "@php bin/push.php",
+        "release": "@php bin/release.php",
+        "refactor": "@php bin/tool.php rector",
         "tidy": [
             "@lint",
             "@refactor",
             "@lint"
         ],
-        "lint": "pint",
-        "test:refacto": "rector --dry-run",
-        "test:lint": "pint --test",
-        "test:types": "./vendor/bin/phpstan analyse --ansi",
-        "test:unit": "./vendor/bin/pest --colors=always --coverage --parallel --min=100",
+        "lint": "@php bin/tool.php pint",
+        "test:refacto": "@php bin/tool.php rector --dry-run",
+        "test:lint": "@php bin/tool.php pint --test",
+        "test:types": "@php bin/tool.php phpstan analyse --ansi",
+        "test:unit": "@php bin/coverage.php",
         "test": [
             "@test:refacto",
             "@test:lint",

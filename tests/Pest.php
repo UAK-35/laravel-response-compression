@@ -5,44 +5,17 @@ declare(strict_types=1);
 use Symfony\Component\HttpFoundation\Request;
 use Symfony\Component\HttpFoundation\Response;
 use Uak35\ResponseCompression\Middleware\CompressResponse;
+use Uak35\ResponseCompression\Tests\Support\Notes;
 use Uak35\ResponseCompression\Tests\TestCase;
 
-/*
-|--------------------------------------------------------------------------
-| Test Case
-|--------------------------------------------------------------------------
-|
-| The closure you provide to your test functions is always bound to a specific PHPUnit test
-| case class. By default, that class is "PHPUnit\Framework\TestCase". Of course, you may
-| need to change it using the "pest()" function to bind a different classes or traits.
-|
-*/
-
-pest()->extend(TestCase::class)->in('Unit');
-
-/*
-|--------------------------------------------------------------------------
-| Expectations
-|--------------------------------------------------------------------------
-|
-| When you're writing tests, you often need to check that values meet certain conditions. The
-| "expect()" function gives you access to a set of "expectations" methods that you can use
-| to assert different things. Of course, you may extend the Expectation API at any time.
-|
-*/
+pest()->extend(TestCase::class)->in('Unit')
+    ->afterEach(function (): void {
+        foreach (Notes::take() as $note) {
+            fwrite(STDERR, $note.PHP_EOL);
+        }
+    });
 
 expect()->extend('toBeOne', fn () => $this->toBe(1));
-
-/*
-|--------------------------------------------------------------------------
-| Functions
-|--------------------------------------------------------------------------
-|
-| While Pest is very powerful out-of-the-box, you may have some testing code specific to your
-| project that you don't want to repeat in every file. Here you can also expose helpers as
-| global functions to help you to reduce the number of lines of code in your test files.
-|
-*/
 
 function runCompressResponseMiddleware(Request $request, Response $response): Response
 {
@@ -62,4 +35,40 @@ function getLongContent(): string
 function getShortHtmlContent(): string
 {
     return '<html><head><title>Test</title></head><body><p>Test</p></body></html>';
+}
+
+/**
+ * The package root, for the tests that read a file the package ships rather than a
+ * fixture — the README and the config it publishes.
+ */
+function packageRoot(): string
+{
+    return dirname(__DIR__);
+}
+
+/**
+ * Generate deterministic incompressible content.
+ *
+ * Uses a seeded PRNG to generate pseudo-random bytes that compress poorly.
+ * Deterministic for reproducibility across test runs.
+ */
+function incompressibleContent(int $bytes = 2048): string
+{
+    mt_srand(42);
+    $chunks = [];
+
+    $remaining = $bytes;
+    while ($remaining > 0) {
+        $chunkSize = min(1024, $remaining);
+        $chunk = '';
+        for ($i = 0; $i < $chunkSize; $i++) {
+            $chunk .= chr(mt_rand(0, 255));
+        }
+        $chunks[] = $chunk;
+        $remaining -= $chunkSize;
+    }
+
+    mt_srand();
+
+    return implode('', $chunks);
 }
