@@ -15,6 +15,10 @@ whoever cuts the release — which is why it sits in the repository rather than 
 
 ## Unreleased
 
+### Added
+
+- **The repository publishes an OpenSSF Scorecard run, and the README carries the badge that reports it.** `.github/workflows/scorecard.yaml` runs the analysis on a push to `main` or `development`, on its weekly schedule and on a branch-protection rule — the three events that keep the score current rather than a number from the day the file landed — with read-only permissions by default, `security-events` and `id-token` for the job alone, and `publish_results` on so the score is readable at OpenSSF rather than only as an Actions artifact. Three of the four actions are pinned to a commit SHA, the convention Scorecard's own Pinned-Dependencies check asks for; `github/codeql-action/upload-sarif` keeps the `v3` the upstream template writes rather than a SHA guessed at here. Measured: `bin/tool.php yaml-lint .github` 2 files valid, `MachinePathsTest` and `RepoEscapesTest` 60 passed (68 assertions) over the new file, and the docs suites 36 passed (182 assertions) for the badge.
+
 ## [v0.1.0-alpha4] - 2026-12-05
 
 ### Added
