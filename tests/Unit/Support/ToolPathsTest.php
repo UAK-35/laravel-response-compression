@@ -242,18 +242,30 @@ it('takes the package a tool lives in out of the path, and reads no version of i
     // up by on both sides.
     expect(ToolPaths::package('vendor/pestphp/pest/bin/pest'))->toBe('pestphp/pest')
         ->and(ToolPaths::package('vendor/symfony/yaml/Resources/bin/yaml-lint'))->toBe('symfony/yaml')
-        ->and(ToolPaths::package('/vendor/rector/rector/bin/rector'))->toBe('rector/rector')
+        ->and(ToolPaths::package('/vendor/rector/rector/bin/rector'))->toBe('rector/rector');
 
-        // Composer writes some versions with the `v` their tag carries and some without, and
-        // `composer.json` is written without it. One spelling is the pin's, and it is this one —
-        // so the real record is read rather than a fixture of it, which is the half a fixture
-        // could not have told us was being normalised.
-        ->and(ToolPaths::installed(toolInstalledFile())['pestphp/pest'])->toBe('4.7.8')
-        ->and(ToolPaths::installed(toolInstalledFile())['laravel/pint'])->toBe('1.32.4')
+    $installed = ToolPaths::installed(toolInstalledFile());
+    $composer = (string) file_get_contents(packageRoot().'/composer.json');
 
-        // A record with no packages in it is not a tree with nothing installed: it is a reader
-        // that found nothing, and it says so rather than agreeing with everything.
-        ->and(fn (): array => ToolPaths::installed(packageRoot().'/'.ToolPaths::MANIFEST.'.gone'))
+    // Composer writes some versions with the `v` their tag carries and some without, and
+    // `composer.json` is written without it. One spelling is the pin's, and it is this one — so the
+    // real record is read rather than a fixture of it, which is the half a fixture could not have
+    // told us was being normalised.
+    //
+    // The scheduled probe loosens the dev requirements to `*` and resolves the newest tools, so the
+    // two exact versions below are not that tree's to hold — what it still holds is the spelling:
+    // a version the record carries reads back without its `v`.
+    if (ToolPaths::loosened($composer)) {
+        expect($installed['pestphp/pest'])->toMatch('/^\d+\.\d+\.\d+$/')
+            ->and($installed['laravel/pint'])->toMatch('/^\d+\.\d+\.\d+$/');
+    } else {
+        expect($installed['pestphp/pest'])->toBe('4.7.8')
+            ->and($installed['laravel/pint'])->toBe('1.32.4');
+    }
+
+    // A record with no packages in it is not a tree with nothing installed: it is a reader
+    // that found nothing, and it says so rather than agreeing with everything.
+    expect(fn (): array => ToolPaths::installed(packageRoot().'/'.ToolPaths::MANIFEST.'.gone'))
         ->toThrow(RuntimeException::class, 'is not there');
 });
 
@@ -267,12 +279,53 @@ it('holds every pin to what composer.json requires and to what is installed here
     // and what Composer recorded installing are gathered in one place. The harness does not mutate
     // it — half of what it reads is `vendor/composer/installed.json`, which a planted tree never
     // carries — so this test, against the real record, is what holds the pin half.
-    expect(ToolPaths::required((string) file_get_contents(packageRoot().'/composer.json')))->not->toBeEmpty()
-        ->and(ToolPaths::installed(toolInstalledFile()))->not->toBeEmpty()
-        ->and(ToolPaths::pinDrift(packageRoot()))->toBe([]);
+    $composer = (string) file_get_contents(packageRoot().'/composer.json');
+    $required = ToolPaths::required($composer);
+
+    expect($required)->not->toBeEmpty()
+        ->and(ToolPaths::installed(toolInstalledFile()))->not->toBeEmpty();
+
+    // The scheduled probe sets the dev requirements to `*` and resolves the newest tools, so the
+    // drift its tree reports is the probe's premise — every loosened requirement, and every tool
+    // that moved with it — rather than a fault in the tree. What is still held there is that
+    // nothing outside the loosened requirements drifts: a pin that moved for any other reason is a
+    // finding on any run, probe or not.
+    if (ToolPaths::loosened($composer)) {
+        $loosened = [];
+
+        foreach (ToolPaths::manifest(packageRoot().'/'.ToolPaths::MANIFEST) as $name => $entry) {
+            $package = ToolPaths::package($entry['path']);
+
+            if (trim($required[$package] ?? '') === '*') {
+                $loosened[$name] = $package;
+            }
+        }
+
+        $unexpected = [];
+
+        foreach (ToolPaths::pinDrift(packageRoot()) as $drift) {
+            $about = false;
+
+            foreach ($loosened as $name => $package) {
+                if (str_contains($drift, $package) || str_contains($drift, 'pins '.$name.' at ')) {
+                    $about = true;
+                }
+            }
+
+            if (! $about) {
+                $unexpected[] = $drift;
+            }
+        }
+
+        expect($loosened)->not->toBeEmpty()
+            ->and($unexpected)->toBe([]);
+    } else {
+        expect(ToolPaths::pinDrift(packageRoot()))->toBe([]);
+    }
 
     // And each way it can disagree, on a fixture of its own, because a tree where all three agree
-    // passes whether or not the reading looks at any of them.
+    // passes whether or not the reading looks at any of them. One requirement set to `*` is the
+    // probe's mark, and a tree whose pins are all exact is not the probe's.
     $fixture = ['pest' => toolEntry('vendor/pestphp/pest/bin/pest', '4.7.8', 'the suite')];
 
     expect(ToolPaths::drift($fixture, ['pestphp/pest' => '4.7.7'], ['pestphp/pest' => '4.7.8']))
@@ -282,7 +335,10 @@ it('holds every pin to what composer.json requires and to what is installed here
         ->and(ToolPaths::drift($fixture, ['pestphp/pest' => '4.7.8'], ['phpstan/phpstan' => '2.2.16']))
         ->toBe(['bin/tool-paths.php pins pest at 4.7.8, and no version of pestphp/pest is installed here'])
         ->and(ToolPaths::drift($fixture, ['phpstan/phpstan' => '2.2.16'], ['pestphp/pest' => '4.7.8']))
-        ->toBe(['bin/tool-paths.php runs pestphp/pest, which composer.json does not require at a version']);
+        ->toBe(['bin/tool-paths.php runs pestphp/pest, which composer.json does not require at a version'])
+        ->and(ToolPaths::loosened('{"require-dev": {"pestphp/pest": "*"}}'))->toBeTrue()
+        ->and(ToolPaths::loosened('{"require-dev": {"pestphp/pest": "4.7.8"}}'))->toBeFalse()
+        ->and(ToolPaths::loosened('{}'))->toBeFalse();
 });
 
 it('refuses an entry that is not a record with all three facts in it', function (): void {
