@@ -15,6 +15,10 @@ whoever cuts the release — which is why it sits in the repository rather than 
 
 ## Unreleased
 
+### Changed
+
+- **The Scorecard workflow is indented two spaces a level, the way `main.yml` beside it is.** `.github/workflows/scorecard.yaml` came in with four-space steps; no event, job or step changed — only the shape of the file — and the two workflows in the directory now read alike. Measured: `bin/tool.php yaml-lint .github` reports 2 files valid.
+
 ### Fixed
 
 - **The Pint pin moves to `1.32.4`, the current release of the 1.32 line.** `composer.json` and `bin/tool-paths.php` both name the version, and `ToolPathsTest` reads the installed one from `vendor/composer/installed.json`, so the three move together — the gate holds the pin to what `composer.json` requires and to what is installed. Measured: `composer update laravel/pint` installs v1.32.4, `bin/checks.php --only=toolchain` passes, `ToolPathsTest` 10 passed (51 assertions), and Pint 1.32.4 passes over the tree with no file it would change.
