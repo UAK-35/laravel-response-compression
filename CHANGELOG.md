@@ -17,6 +17,7 @@ whoever cuts the release — which is why it sits in the repository rather than 
 
 ### Changed
 
+- **The README's PHP version badge reads from badgen's Packagist endpoint, because the poser.pugx URL it used did not answer.** `https://poser.pugx.org/uak35/laravel-response-compression/require/php` failed to connect here (SSL) while `https://badgen.net/packagist/php/uak35/laravel-response-compression` answers 200 with an SVG; the other four badges are untouched. Measured: the docs suites 36 passed (182 assertions) over the README as edited.
 - **The Scorecard workflow is indented two spaces a level, the way `main.yml` beside it is.** `.github/workflows/scorecard.yaml` came in with four-space steps; no event, job or step changed — only the shape of the file — and the two workflows in the directory now read alike. Measured: `bin/tool.php yaml-lint .github` reports 2 files valid.
 
 ### Fixed
