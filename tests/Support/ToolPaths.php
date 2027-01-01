@@ -596,6 +596,22 @@ final class ToolPaths
     }
 
     /**
+     * Whether the dev requirements have been loosened to `*` — the state the scheduled probe runs in.
+     *
+     * The workflow's `Loosen the dev pins` step rewrites the dev requirements to `*` and runs
+     * `composer update`, so a month that nobody pushed can still ask what the newest tools would
+     * do. The pin readings compare an exact version on three sides — `composer.json`, the manifest
+     * and `installed.json` — and on that tree one side is `*` and another is whatever Composer
+     * resolved: there is no pin to hold. So the readings ask this first and hold what is still
+     * true there — the version a record carries is still read, and only the loosened packages may
+     * drift — rather than reporting the probe's own premise as a fault.
+     */
+    public static function loosened(string $composerJson): bool
+    {
+        return array_any(self::required($composerJson), static fn (string $constraint): bool => trim($constraint) === '*');
+    }
+
+    /**
      * What the runner is missing, held to this gate rather than to a list of the gate's tools.
      *
      * The runner once ran a gate of its own — the four-step `composer test` subset — and the fix was
