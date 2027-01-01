@@ -59,7 +59,7 @@ return [
     ],
     'pint' => [
         'path' => 'vendor/laravel/pint/builds/pint',
-        'pin' => '1.32.2',
+        'pin' => '1.32.4',
         'why' => 'code style, in test mode',
     ],
     'rector' => [
